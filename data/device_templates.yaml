@@ -1,0 +1,72 @@
+# device_templates.yaml — OLED器件结构模板库
+# ============================================
+# 按材料角色提供标准器件结构、对比例和浓度建议
+
+emitter_tadf:
+  structure: "ITO / MoO₃(5nm) / TAPC(40nm) / mCP(10nm) / EML: 主体材料:本发明化合物(x wt%)(20nm) / TmPyPB(40nm) / LiF(1nm) / Al(100nm)"
+  comparisons: ["4CzIPN基线", "不含本发明化合物的空白器件"]
+  concentration: "1-30 wt%"
+  role_in_device: "TADF发光掺杂剂"
+  suggested_hosts: ["mCP", "mCBP", "DPEPO", "PPT"]
+  key_metrics: ["EQE", "EL光谱", "CIE坐标", "效率滚降", "延迟寿命"]
+
+emitter_phosphor:
+  structure: "ITO / MoO₃(5nm) / TAPC(40nm) / TCTA(10nm) / EML: CBP:本发明化合物(x wt%)(20nm) / TmPyPB(40nm) / LiF(1nm) / Al(100nm)"
+  comparisons: ["Ir(ppy)₃基线", "FIrpic基线(蓝光)"]
+  concentration: "5-15 wt%"
+  role_in_device: "磷光发光掺杂剂"
+  suggested_hosts: ["CBP", "mCBP", "TCTA", "26DCzPPy"]
+  key_metrics: ["EQE", "EL光谱", "CIE坐标", "器件寿命LT50"]
+
+emitter_fluor:
+  structure: "ITO / MoO₃(5nm) / TAPC(40nm) / EML: 主体材料:本发明化合物(x wt%)(20nm) / TmPyPB(40nm) / LiF(1nm) / Al(100nm)"
+  comparisons: ["DSA-Ph基线(蓝)", "C545T基线(绿)"]
+  concentration: "1-5 wt%"
+  role_in_device: "荧光发光掺杂剂"
+  suggested_hosts: ["mCP", "CBP", "ADN"]
+  key_metrics: ["EQE", "EL光谱", "FWHM", "CIE坐标"]
+
+host:
+  structure: "ITO / MoO₃(5nm) / TAPC(40nm) / EML: 本发明化合物:掺杂剂(x wt%)(20nm) / TmPyPB(40nm) / LiF(1nm) / Al(100nm)"
+  comparisons: ["CBP主体基线", "mCBP主体基线", "mCP主体基线"]
+  concentration: "掺杂剂浓度5-30 wt%，主体为余量"
+  role_in_device: "发光层主体材料"
+  suggested_dopants_blue: ["FIrpic", "FCNIrpic", "DABNA-1"]
+  suggested_dopants_green: ["Ir(ppy)3", "4CzIPN"]
+  suggested_dopants_red: ["Ir(piq)2(acac)", "Ir(MDQ)2(acac)"]
+  key_metrics: ["EQE", "驱动电压", "效率滚降", "T1对比"]
+
+bipolar_host:
+  structure: "ITO / MoO₃(5nm) / TAPC(30nm) / EML: 本发明化合物:掺杂剂(x wt%)(25nm) / TmPyPB(30nm) / LiF(1nm) / Al(100nm)"
+  comparisons: ["CBP主体基线", "单极主体对照"]
+  concentration: "掺杂剂浓度5-30 wt%"
+  role_in_device: "双极传输主体材料"
+  key_metrics: ["EQE", "驱动电压", "空穴/电子单载流子器件"]
+
+htm:
+  structure: "ITO / 本发明化合物(40nm) / EML(20nm) / TmPyPB(40nm) / LiF(1nm) / Al(100nm)"
+  comparisons: ["NPB基线", "TAPC基线"]
+  concentration: "纯膜"
+  role_in_device: "空穴传输层(HTL)"
+  key_metrics: ["驱动电压", "EQE", "空穴迁移率", "Tg"]
+
+etm:
+  structure: "ITO / MoO₃(5nm) / TAPC(40nm) / EML(20nm) / 本发明化合物(40nm) / LiF(1nm) / Al(100nm)"
+  comparisons: ["TmPyPB基线", "BPhen基线", "TPBi基线"]
+  concentration: "纯膜"
+  role_in_device: "电子传输层(ETL)"
+  key_metrics: ["驱动电压", "EQE", "电子迁移率"]
+
+uv_emitter:
+  structure: "ITO / MoO₃(5nm) / TAPC(30nm) / 本发明化合物(20nm) / TmPyPB(30nm) / LiF(1nm) / Al(100nm)"
+  comparisons: ["无发光层空白器件"]
+  concentration: "纯膜或掺杂1-100 wt%"
+  role_in_device: "紫外/近紫外发光层"
+  key_metrics: ["EL光谱(UV波段)", "辐射功率", "驱动电压"]
+
+perovskite_emitter:
+  structure: "ITO / PEDOT:PSS(40nm) / EML: 本发明钙钛矿材料(50nm) / TPBi(40nm) / LiF(1nm) / Al(100nm)"
+  comparisons: ["MAPbBr3基线"]
+  concentration: "纯膜"
+  role_in_device: "钙钛矿发光层"
+  key_metrics: ["EQE", "EL光谱", "亮度", "稳定性"]

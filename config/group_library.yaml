@@ -1,0 +1,90 @@
+# group_library.yaml — 全覆盖基团/骨架库
+# 覆盖: 有机小分子 / 金属配合物 / 钙钛矿 / 全部OLED功能层材料
+# 每个条目: name(中文), abbr(缩写), smarts(RDKit), regex(fallback), role, strength, desc
+
+scaffolds:
+  # ── 含氮杂环 ──
+  - {name: 咔唑, abbr: Cz, smarts: "[#7]1c2ccccc2c2ccccc12", regex: "carbazol|Cz|\\[nH\\]", role: scaffold, strength: 中, desc: 咔唑骨架}
+  - {name: 吖啶, abbr: Ac, smarts: "c1ccc2c(c1)Nc1ccccc1C2", regex: "acridin|DMAC|Ac", role: scaffold, strength: 强, desc: 吖啶骨架}
+  - {name: 吩嗪, abbr: Pz, smarts: "c1ccc2nc3ccccc3nc2c1", regex: "phenazin|Pz", role: scaffold, strength: 强, desc: 吩嗪骨架}
+  - {name: 吡啶, abbr: Py, smarts: "c1ccncc1", regex: "c1ccncc1|pyridin", role: scaffold, strength: 弱, desc: 吡啶骨架}
+  - {name: 嘧啶, abbr: Pm, smarts: "c1ncccn1", regex: "c1ncccn1|pyrimidin", role: scaffold, strength: 中, desc: 嘧啶骨架}
+  - {name: 三嗪, abbr: TRZ, smarts: "c1ncncn1", regex: "c1ncncn1|triazin|TRZ", role: scaffold, strength: 强, desc: 三嗪骨架}
+  - {name: 喹啉, abbr: Qn, smarts: "c1ccnc2ccccc12", regex: "quinolin|c1ccnc2ccccc", role: scaffold, strength: 中, desc: 喹啉骨架}
+  - {name: 异喹啉, abbr: iQn, smarts: "c1cnc2ccccc2c1", regex: "isoquinolin", role: scaffold, strength: 中, desc: 异喹啉骨架}
+  - {name: 喹喔啉, abbr: Qx, smarts: "c1cnc2ccccc2n1", regex: "quinoxalin|Qx", role: scaffold, strength: 强, desc: 喹喔啉骨架}
+  - {name: 吲哚, abbr: Ind, smarts: "c1ccc2[nH]ccc2c1", regex: "indol", role: scaffold, strength: 中, desc: 吲哚骨架}
+  - {name: 苯并咪唑, abbr: BIm, smarts: "c1ccc2[nH]cnc2c1", regex: "benzimidazol|BIm", role: scaffold, strength: 中, desc: 苯并咪唑骨架}
+  - {name: 咪唑, abbr: Im, smarts: "c1cnc[nH]1", regex: "imidazol", role: scaffold, strength: 中, desc: 咪唑骨架}
+
+  # ── 含S杂环 ──
+  - {name: '苯并[d]噻唑', abbr: BT, smarts: "c1ccc2scnc2c1", regex: "benzothiazol|sc\\d", role: scaffold, strength: 中, desc: 苯并噻唑骨架}
+  - {name: 噻唑, abbr: Tz, smarts: "c1cscn1", regex: "thiazol", role: scaffold, strength: 中, desc: 噻唑骨架}
+  - {name: 噻吩, abbr: Th, smarts: "c1ccsc1", regex: "c1ccsc1|thiophen", role: scaffold, strength: 弱, desc: 噻吩骨架}
+  - {name: 苯并噻二唑, abbr: BThd, smarts: "c1ccc2nsnc2c1", regex: "benzothiadiazol|BTD", role: scaffold, strength: 强, desc: 苯并噻二唑骨架}
+  - {name: 吩噻嗪, abbr: PTZ, smarts: "c1ccc2c(c1)Sc1ccccc1N2", regex: "phenothiazin|PTZ", role: scaffold, strength: 强, desc: 吩噻嗪骨架}
+
+  # ── 含O杂环 ──
+  - {name: '苯并[d]噁唑', abbr: BO, smarts: "c1ccc2ocnc2c1", regex: "benzoxazol|oc\\d", role: scaffold, strength: 中, desc: 苯并噁唑骨架}
+  - {name: 噁唑, abbr: Oz, smarts: "c1cocn1", regex: "oxazol", role: scaffold, strength: 弱, desc: 噁唑骨架}
+  - {name: 呋喃, abbr: Fur, smarts: "c1ccoc1", regex: "c1ccoc1|furan", role: scaffold, strength: 弱, desc: 呋喃骨架}
+  - {name: 噁二唑, abbr: OXD, smarts: "c1nonn1", regex: "oxadiazol|OXD", role: scaffold, strength: 中, desc: 噁二唑骨架}
+  - {name: 吩噁嗪, abbr: PXZ, smarts: "c1ccc2c(c1)Oc1ccccc1N2", regex: "phenoxazin|PXZ", role: scaffold, strength: 强, desc: 吩噁嗪骨架}
+  - {name: 二苯并呋喃, abbr: DBF, smarts: "c1ccc2c(c1)oc1ccccc12", regex: "dibenzofuran|DBF", role: scaffold, strength: 中, desc: 二苯并呋喃骨架}
+
+  # ── 含B杂环 ──
+  - {name: 含硼杂环, abbr: B-het, smarts: "[#5]", regex: "\\[B\\]|boron|DBNA|DOBNA|MR|BN", role: scaffold, strength: 中, desc: 含硼杂环(MR-TADF)}
+
+  # ── 含P杂环 ──
+  - {name: 磷氧杂环, abbr: PO-het, smarts: "P(=O)(c)(c)", regex: "P\\(=O\\)|DPEPO|phosphine oxide", role: scaffold, strength: 中, desc: 含磷氧杂环}
+
+  # ── 纯碳多环芳烃 ──
+  - {name: 芴, abbr: Fl, smarts: "C1c2ccccc2-c2ccccc21", regex: "fluoren", role: scaffold, strength: 弱, desc: 芴骨架}
+  - {name: 蒽, abbr: Ant, smarts: "c1ccc2cc3ccccc3cc2c1", regex: "anthracen", role: scaffold, strength: 中, desc: 蒽骨架}
+  - {name: 芘, abbr: Pyr, smarts: "c1cc2ccc3cccc4ccc(c1)c2c34", regex: "pyren", role: scaffold, strength: 中, desc: 芘骨架}
+  - {name: 苝, abbr: Per, smarts: "", regex: "perylen", role: scaffold, strength: 中, desc: 苝骨架}
+  - {name: 萘, abbr: Nap, smarts: "c1ccc2ccccc2c1", regex: "naphth", role: scaffold, strength: 弱, desc: 萘骨架}
+  - {name: 螺芴, abbr: SBF, smarts: "", regex: "spiro|SBF|SFX", role: scaffold, strength: 中, desc: 螺芴骨架(抑制堆积)}
+  - {name: 联苯, abbr: BiPh, smarts: "c1ccc(-c2ccccc2)cc1", regex: "biphenyl", role: scaffold, strength: 弱, desc: 联苯骨架}
+  - {name: 三亚苯, abbr: Trp, smarts: "", regex: "triphenylen", role: scaffold, strength: 中, desc: 三亚苯骨架}
+
+  # ── 金属配合物配体骨架 ──
+  - {name: 2-苯基吡啶(ppy), abbr: ppy, smarts: "c1ccnc(-c2ccccc2)c1", regex: "ppy|phenylpyridin", role: scaffold, strength: 中, desc: Ir配合物经典C^N配体}
+  - {name: 1-苯基异喹啉(piq), abbr: piq, smarts: "", regex: "piq|phenylisoquinolin", role: scaffold, strength: 中, desc: 红光Ir配合物配体}
+  - {name: "2-(4,6-二氟苯基)吡啶(dfppy)", abbr: dfppy, smarts: "", regex: "dfppy|difluorophenylpyridin", role: scaffold, strength: 中, desc: 蓝光Ir配合物配体}
+  - {name: 乙酰丙酮(acac), abbr: acac, smarts: "CC(=O)CC(=O)C", regex: "acac|acetylacetonat", role: scaffold, strength: 弱, desc: 辅助配体}
+  - {name: 吡啶甲酸(pic), abbr: pic, smarts: "", regex: "pic|picolinat", role: scaffold, strength: 弱, desc: 辅助配体}
+
+donor_substituents:
+  - {name: 三苯胺, abbr: TPA, smarts: "N(c1ccccc1)(c1ccccc1)c1ccccc1", regex: "TPA|triphenylamino", role: donor_sub, strength: 强, desc: 三苯胺给电子取代基}
+  - {name: 二苯胺, abbr: DPA, smarts: "N(c1ccccc1)c1ccccc1", regex: "DPA|diphenylamino", role: donor_sub, strength: 强, desc: 二苯胺给电子取代基}
+  - {name: 二甲氨基, abbr: NMe2, smarts: "CN(C)", regex: "N\\(C\\)C|dimethylamino", role: donor_sub, strength: 强, desc: 二甲氨基取代基}
+  - {name: 甲氧基, abbr: OMe, smarts: "COc", regex: "OC(?=c)|OMe|methoxy", role: donor_sub, strength: 弱, desc: 甲氧基取代基}
+  - {name: 叔丁基, abbr: tBu, smarts: "CC(C)(C)", regex: "C\\(C\\)\\(C\\)C|tert-butyl", role: donor_sub, strength: 弱, desc: 叔丁基(给电子+空间位阻)}
+
+acceptor_substituents:
+  - {name: 氰基, abbr: CN, smarts: "C#N", regex: "C#N", role: acceptor_sub, strength: 强, desc: 氰基吸电子取代基}
+  - {name: 砜基, abbr: SO2, smarts: "S(=O)(=O)", regex: "S\\(=O\\)\\(=O\\)|sulfone", role: acceptor_sub, strength: 中, desc: 砜基吸电子取代基}
+  - {name: 三氟甲基, abbr: CF3, smarts: "C(F)(F)F", regex: "C\\(F\\)\\(F\\)F|CF3", role: acceptor_sub, strength: 中, desc: 三氟甲基取代基}
+
+modifiers:
+  - {name: 氟代, abbr: F, smarts: "[F]", regex: "(?<![a-z])F(?![a-z])", role: modifier, strength: 弱, desc: 氟取代(调节能级+稳定性)}
+  - {name: 氯代, abbr: Cl, smarts: "[Cl]", regex: "(?<![a-z])Cl(?![a-z])", role: modifier, strength: 弱, desc: 氯取代}
+  - {name: 溴代, abbr: Br, smarts: "[Br]", regex: "(?<![a-z])Br(?![a-z])", role: modifier, strength: 弱, desc: 溴取代}
+
+metal_centers:
+  - {name: 铱, abbr: Ir, smarts: "[Ir]", regex: "\\bIr\\b|iridium", role: metal, desc: 铱配合物(最常用磷光中心)}
+  - {name: 铂, abbr: Pt, smarts: "[Pt]", regex: "\\bPt\\b|platinum", role: metal, desc: 铂配合物(方形平面磷光)}
+  - {name: 锇, abbr: Os, smarts: "[Os]", regex: "\\bOs\\b|osmium", role: metal, desc: 锇配合物}
+  - {name: 钌, abbr: Ru, smarts: "[Ru]", regex: "\\bRu\\b|ruthenium", role: metal, desc: 钌配合物}
+  - {name: 铼, abbr: Re, smarts: "[Re]", regex: "\\bRe\\b|rhenium", role: metal, desc: 铼配合物}
+  - {name: 金, abbr: Au, smarts: "[Au]", regex: "\\bAu\\b|gold", role: metal, desc: 金配合物}
+  - {name: 铜, abbr: Cu, smarts: "[Cu]", regex: "\\bCu\\b|copper", role: metal, desc: 铜配合物(Cu-TADF)}
+
+perovskite_components:
+  - {name: 铅, abbr: Pb, smarts: "[Pb]", regex: "\\bPb\\b|lead", role: perovskite_metal, desc: 铅卤化物钙钛矿}
+  - {name: 锡, abbr: Sn, smarts: "[Sn]", regex: "\\bSn\\b|tin", role: perovskite_metal, desc: 锡卤化物钙钛矿(无铅)}
+  - {name: 铋, abbr: Bi, smarts: "[Bi]", regex: "\\bBi\\b|bismuth", role: perovskite_metal, desc: 铋基钙钛矿}
+  - {name: 甲胺(MA), abbr: MA, smarts: "", regex: "CH3NH3|methylammonium|MA", role: perovskite_cation, desc: 甲基铵阳离子}
+  - {name: 甲脒(FA), abbr: FA, smarts: "", regex: "formamidinium|FA|HC\\(NH2\\)2", role: perovskite_cation, desc: 甲脒阳离子}
+  - {name: 铯, abbr: Cs, smarts: "[Cs]", regex: "\\bCs\\b|cesium", role: perovskite_cation, desc: 铯阳离子}

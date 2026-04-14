@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>OLED Patent Scientist</title>
+<style>
+@font-face{font-family:'AppLatin';src:local('Arial');
+  unicode-range:U+0000-00FF,U+0100-024F,U+1E00-1EFF,U+2000-206F,U+20A0-20CF}
+@font-face{font-family:'AppCJK';src:local('Microsoft YaHei'),local('微软雅黑');
+  unicode-range:U+2E80-2EFF,U+3000-303F,U+31C0-31EF,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'AppLatin','AppCJK',Arial,'Microsoft YaHei','微软雅黑',sans-serif;
+  background:linear-gradient(135deg,#f0fdf4 0%,#e0f2fe 100%);color:#1a1a1a;min-height:100vh;font-size:16px;line-height:1.6}
+#app{max-width:980px;margin:0 auto;padding:16px 20px}
+
+.topbar{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);border:1px solid rgba(0,0,0,.06);
+  border-radius:14px;padding:12px 20px;margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.topbar h1{font-size:17px;font-weight:700;color:#1a5c3a}
+.topbar .sub{font-size:13px;color:#6a9a7a;flex:1}
+.badge{font-size:12px;background:rgba(16,163,127,.08);color:#10a37f;border:1px solid rgba(16,163,127,.2);border-radius:6px;padding:2px 8px}
+.auth{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+.auth .who{font-size:12px;color:#6a9a7a;padding:2px 8px;background:rgba(255,255,255,.6);border-radius:6px;border:1px solid rgba(0,0,0,.05)}
+.auth .bt{padding:4px 10px}
+
+.cd{background:rgba(255,255,255,.88);backdrop-filter:blur(4px);border-radius:12px;border:1px solid rgba(0,0,0,.06);padding:18px 20px;margin-bottom:12px}
+#s0,#s1,#s2{font-family:inherit;font-size:15px}
+.ch{font-size:14px;font-weight:600;color:#1a5c3a;letter-spacing:.02em;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.ch .ic{font-size:14px;opacity:.5}
+.lb{font-size:13px;color:#6a9a7a;margin-bottom:4px;margin-top:8px}
+
+input,textarea,select{width:100%;background:rgba(255,255,255,.92);border:1.5px solid rgba(0,0,0,.08);border-radius:8px;
+  color:#1a1a1a;padding:9px 13px;font-size:15px;font-family:inherit;outline:none;transition:border-color .15s}
+input:focus,textarea:focus,select:focus{border-color:#10a37f}
+textarea{resize:vertical;min-height:100px}
+
+.bt{font-size:14px;font-weight:500;padding:7px 15px;border-radius:8px;border:1px solid rgba(16,163,127,.2);
+  background:rgba(255,255,255,.6);color:#2d5a40;cursor:pointer;transition:all .12s;white-space:nowrap}
+.bt:hover{background:#fff;border-color:#10a37f;color:#0d7a5f}
+.bt.p{background:#10a37f;color:#fff;border-color:#10a37f}.bt.p:hover{background:#0d9068}
+.bt.b{background:#3b82f6;color:#fff;border-color:#3b82f6}.bt.b:hover{background:#2563eb}
+.bt.on{background:rgba(16,163,127,.08);border-color:#10a37f;color:#10a37f}
+.bt:disabled{opacity:.35;cursor:not-allowed}
+.btr{display:flex;gap:7px;flex-wrap:wrap}
+
+.gd{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:7px;margin-top:4px}
+.gd label{font-size:12px;color:#6a9a7a;display:block;margin-bottom:2px}
+.gd input{padding:6px 9px;font-size:14px}
+
+.fu{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;border:1.5px solid rgba(0,0,0,.08);
+  border-radius:8px;background:rgba(255,255,255,.92)}
+.fi-input{display:none}
+.fi-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px}
+.fi-name{font-size:14px;color:#6a9a7a;word-break:break-all}
+
+.steps{display:flex;margin-bottom:14px;background:rgba(255,255,255,.6);border-radius:10px;border:1px solid rgba(0,0,0,.04);overflow:hidden}
+.steps div{flex:1;text-align:center;padding:9px;font-size:14px;font-weight:500;cursor:pointer;color:#9ab;transition:all .2s;border-bottom:2px solid transparent}
+.steps div.on{color:#10a37f;background:rgba(16,163,127,.04);border-bottom-color:#10a37f}
+.steps div.dn{color:#3b82f6;border-bottom-color:rgba(59,130,246,.3)}
+
+.tg{display:inline-block;font-size:12px;padding:2px 8px;border-radius:5px;margin:0 4px 4px 0}
+.tg-s{background:rgba(139,108,246,.07);color:#7c5ce7;border:1px solid rgba(139,108,246,.14)}
+.tg-d{background:rgba(16,163,127,.06);color:#0d8a6a;border:1px solid rgba(16,163,127,.14)}
+.tg-a{background:rgba(239,68,68,.05);color:#dc2626;border:1px solid rgba(239,68,68,.12)}
+.tg-m{background:rgba(245,166,35,.06);color:#b45309;border:1px solid rgba(245,166,35,.12)}
+.tg-app{background:rgba(59,130,246,.06);color:#2563eb;border:1px solid rgba(59,130,246,.12)}
+.tg-risk{background:rgba(245,166,35,.06);color:#92400e;border:1px solid rgba(245,166,35,.14)}
+.tg-ok{background:rgba(16,163,127,.06);color:#0d8a6a;border:1px solid rgba(16,163,127,.14)}
+
+.rb{display:flex;align-items:center;gap:7px;margin-bottom:4px;font-size:14px}
+.rb .nm{min-width:130px;color:#555;text-align:right;font-size:13px}
+.rb .bg{flex:1;height:7px;background:rgba(0,0,0,.04);border-radius:4px;overflow:hidden;max-width:180px}
+.rb .br{height:100%;border-radius:4px;transition:width .4s}
+.rb .vl{min-width:32px;font-size:13px;color:#6a9a7a}
+
+.sc{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex-shrink:0}
+.sc-a{background:rgba(16,163,127,.08);color:#10a37f;border:2px solid rgba(16,163,127,.25)}
+.sc-b{background:rgba(59,130,246,.08);color:#3b82f6;border:2px solid rgba(59,130,246,.25)}
+.sc-c{background:rgba(245,166,35,.08);color:#d97706;border:2px solid rgba(245,166,35,.25)}
+.sc-d{background:rgba(239,68,68,.08);color:#ef4444;border:2px solid rgba(239,68,68,.25)}
+
+.ev{padding:7px 11px;margin-bottom:5px;border-radius:7px;font-size:14px;border-left:3px solid;line-height:1.5}
+.ev-h{background:rgba(16,163,127,.04);border-left-color:#10a37f;color:#065f46}
+.ev-m{background:rgba(59,130,246,.04);border-left-color:#3b82f6;color:#1e40af}
+.ev-l{background:rgba(245,166,35,.04);border-left-color:#f5a623;color:#92400e}
+.ev .cf{font-size:11px;opacity:.5;margin-left:4px}
+
+.iss{padding:6px 10px;margin-bottom:4px;border-radius:7px;font-size:14px;display:flex;align-items:flex-start;gap:6px;line-height:1.5}
+.iss.fatal{background:rgba(239,68,68,.05);color:#991b1b}
+.iss.moderate{background:rgba(245,166,35,.05);color:#92400e}
+.iss.optional{background:rgba(59,130,246,.04);color:#1e40af}
+.iss .dt{flex-shrink:0;margin-top:5px;width:5px;height:5px;border-radius:50%}
+.iss.fatal .dt{background:#ef4444}.iss.moderate .dt{background:#f5a623}.iss.optional .dt{background:#3b82f6}
+
+.pt{font-size:15px;line-height:2;white-space:pre-wrap;color:#333;background:rgba(255,255,255,.5);border-radius:8px;padding:14px 16px;border:1px solid rgba(0,0,0,.04)}
+
+.tabs{display:flex;gap:0;margin-bottom:12px;border-bottom:1px solid rgba(0,0,0,.06)}
+.tabs button{background:none;border:none;border-bottom:2px solid transparent;padding:8px 13px;font-size:14px;font-weight:500;color:#9ab;cursor:pointer;font-family:inherit}
+.tabs button.on{color:#10a37f;border-bottom-color:#10a37f}
+
+.ic-box{padding:10px 14px;margin-bottom:7px;border-radius:9px;background:rgba(16,163,127,.03);border:1px solid rgba(16,163,127,.08)}
+.ic-hd{font-size:14px;font-weight:600;color:#1a5c3a;margin-bottom:3px}
+.ic-tp{font-size:12px;color:#6a9a7a;margin-left:6px;font-weight:400}
+.ic-body{font-size:14px;color:#333;margin-bottom:4px}
+.ic-sup{font-size:13px;color:#6a9a7a;padding-left:10px}
+.ic-risk{font-size:13px;color:#b45309;padding-left:10px}
+
+.nm-box{display:flex;align-items:center;gap:10px;padding:9px 14px;background:rgba(255,255,255,.5);border-radius:8px;border:1px solid rgba(0,0,0,.04);margin-bottom:8px}
+.nm-box .meter{flex:1;height:8px;background:rgba(0,0,0,.04);border-radius:4px;overflow:hidden}
+.nm-box .fill{height:100%;border-radius:4px;transition:width .4s}
+
+.mol-bt{padding:4px 11px;font-size:13px;border-radius:6px;margin:2px}
+.mol-bt.on{background:#10a37f;color:#fff;border-color:#10a37f}
+
+/* 折叠面板 */
+.collapse{border-radius:10px;border:1px solid rgba(0,0,0,.06);margin-bottom:10px;overflow:hidden;background:rgba(255,255,255,.88);backdrop-filter:blur(4px)}
+.collapse-hd{display:flex;align-items:center;gap:8px;padding:12px 16px;cursor:pointer;user-select:none;transition:background .12s}
+.collapse-hd:hover{background:rgba(16,163,127,.03)}
+.collapse-hd .arrow{font-size:10px;color:#9ab;transition:transform .2s;flex-shrink:0}
+.collapse-hd.open .arrow{transform:rotate(90deg)}
+.collapse-hd .ch{margin:0;flex:1}
+.collapse-hd .badge{margin-left:auto}
+.collapse-bd{display:none;padding:0 16px 14px}
+.collapse-hd.open+.collapse-bd{display:block}
+
+/* 设置面板优化 */
+.settings-group{background:rgba(0,0,0,.02);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.settings-group .sg-title{font-size:13px;font-weight:600;color:#1a5c3a;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.settings-row{display:grid;grid-template-columns:1fr 2fr auto;gap:8px;align-items:end;margin-bottom:8px}
+.settings-row label{font-size:12px;color:#6a9a7a;display:block;margin-bottom:2px}
+@media(max-width:700px){.settings-row{grid-template-columns:1fr}}
+
+.footer{text-align:center;padding:14px;font-size:12px;color:#9ab;margin-top:16px}
+.note{font-size:12px;color:#6a9a7a}
+.err{font-size:12px;color:#b91c1c}
+.ok{font-size:12px;color:#0d8a6a}
+.urow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;margin-top:6px;background:rgba(255,255,255,.65);border:1px solid rgba(0,0,0,.05);border-radius:8px}
+.urow .meta{font-size:12px;color:#6a9a7a}
+.urow .name{font-weight:600;color:#1a5c3a}
+.urow .ops{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.hlist{max-height:240px;overflow:auto;padding-right:4px}
+.hday{position:sticky;top:0;z-index:1;font-size:12px;color:#2d5a40;background:rgba(224,242,254,.92);
+  border:1px solid rgba(59,130,246,.12);border-radius:6px;padding:4px 8px;margin:8px 0 6px}
+.hitem{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid rgba(0,0,0,.05);
+  background:rgba(255,255,255,.6);margin-bottom:6px;cursor:pointer}
+.hitem:hover{background:rgba(255,255,255,.88)}
+.hitem.on{border-color:rgba(16,163,127,.45);background:rgba(16,163,127,.08)}
+.hmeta{font-size:12px;color:#6a9a7a}
+.htitle{font-size:14px;color:#1a3d2b;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:540px}
+.hops{display:flex;gap:5px;flex-wrap:wrap}
+.hop{border:none;background:rgba(0,0,0,.05);color:#556;padding:3px 8px;border-radius:6px;cursor:pointer;font-size:12px}
+.hop:hover{background:rgba(0,0,0,.1)}
+/* JS里有较多内联font-size，分析/文书页统一抬高，和输入页观感一致 */
+#s1 [style*="font-size:10px"],#s2 [style*="font-size:10px"]{font-size:13px !important}
+#s1 [style*="font-size:11px"],#s2 [style*="font-size:11px"]{font-size:14px !important}
+#s1 [style*="font-size:12px"],#s2 [style*="font-size:12px"]{font-size:15px !important}
+#s1 [style*="font-size:13px"],#s2 [style*="font-size:13px"]{font-size:16px !important}
+#s1 [style*="font-size:14px"],#s2 [style*="font-size:14px"]{font-size:16px !important}
+@media(max-width:600px){#app{padding:10px}.gd{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="topbar">
+  <h1>🧪 OLED Patent Scientist</h1>
+  <span class="sub">LT自动专利攥写</span>
+  <span class="badge" id="rk">…</span>
+  <div class="auth">
+    <span class="who" id="who">未登录</span>
+    <button class="bt" id="lb" onclick="gotoLogin()" style="display:none">去登录</button>
+    <button class="bt" id="abm" onclick="toggleAdmin()" style="display:none">管理员</button>
+    <button class="bt" id="ob" onclick="logout()" style="display:none">退出</button>
+  </div>
+</div>
+
+<div class="steps" id="stp">
+  <div class="on" onclick="go(0)">① 数据输入</div>
+  <div onclick="go(1)">② 分析报告</div>
+  <div onclick="go(2)">③ 专利文书</div>
+</div>
+
+<div id="s0">
+  <div class="cd">
+    <div class="ch"><span class="ic">🕘</span>历史记录</div>
+    <div id="histList" class="hlist"><div class="note">加载中...</div></div>
+  </div>
+
+  <div id="adminBox" class="cd" style="display:none">
+    <div class="ch"><span class="ic">🛠</span>系统设置</div>
+
+    <div class="settings-group">
+      <div class="sg-title">🤖 LLM调用方式</div>
+      <div class="settings-row">
+        <div><label>调用模式</label>
+          <select id="lm">
+            <option value="auto">自动（本地优先→云端）</option>
+            <option value="disabled">关闭LLM（仅规则引擎）</option>
+            <option value="local_only">仅本地模型</option>
+            <option value="cloud_only">仅云端API</option>
+            <option value="single">指定Provider</option>
+          </select></div>
+        <div><label>指定Provider（single模式）</label><select id="lp"></select></div>
+        <div><button class="bt p" onclick="saveMode()">保存</button></div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="sg-title">🔑 API Key管理</div>
+      <div class="settings-row">
+        <div><label>Provider</label>
+          <select id="kp">
+            <option value="deepseek">DeepSeek</option>
+            <option value="qwen">通义千问</option>
+            <option value="claude">Claude</option>
+            <option value="chatgpt">ChatGPT</option>
+          </select></div>
+        <div><label>API Key</label><input id="kv" type="password" placeholder="sk-..."></div>
+        <div><button class="bt" onclick="saveApiKey()">保存Key</button></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input class="fi-input" id="kf" type="file" onchange="onKeyFilePicked()">
+        <label for="kf" class="bt fi-btn" style="margin:0"><span class="ic">📄</span>上传Key文件</label>
+        <span id="kfn" class="fi-name" style="font-size:12px">未选择</span>
+        <button class="bt" onclick="uploadApiKeyFile()">上传</button>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="sg-title">💾 本地模型</div>
+      <div class="settings-row" style="grid-template-columns:3fr auto">
+        <div><label>模型权重目录</label><input id="wd" placeholder="/data/models"></div>
+        <div><button class="bt" onclick="saveWeightsDir()">保存</button></div>
+      </div>
+    </div>
+
+    <div id="admMsg" class="note" style="margin-top:4px"></div>
+
+    <div class="settings-group">
+      <div class="sg-title">👤 用户管理</div>
+      <div class="settings-row" style="grid-template-columns:1.2fr 1.2fr .8fr auto">
+        <div><label>用户名</label><input id="newU" placeholder="≥3位"></div>
+        <div><label>密码</label><input id="newP" type="password" placeholder="≥6位"></div>
+        <div><label>类型</label>
+          <select id="newA"><option value="0">普通</option><option value="1">管理员</option></select></div>
+        <div><button class="bt p" onclick="createUserByAdmin()">创建</button></div>
+      </div>
+      <div id="pendingBox" class="note">待审批：加载中...</div>
+      <div id="usersBox" class="note" style="margin-top:6px">用户列表：加载中...</div>
+    </div>
+  </div>
+
+  <div class="btr" style="margin-bottom:10px">
+    <button class="bt on" id="bS" onclick="md('s')">单分子</button>
+    <button class="bt" id="bC" onclick="md('c')">批量导入</button>
+    <button class="bt b" style="margin-left:auto" onclick="dlSample()">导出输入样例CSV</button>
+  </div>
+  <div id="iS">
+    <div class="cd"><div class="ch"><span class="ic">🧬</span>SMILES</div>
+      <input id="si" placeholder="粘贴SMILES字符串"></div>
+    <div class="cd"><div class="ch"><span class="ic">📊</span>DFT/TD-DFT计算数据</div>
+      <div class="gd" id="df"></div></div>
+  </div>
+  <div id="iC" style="display:none">
+    <div class="cd"><div class="ch"><span class="ic">📂</span>导入文件（支持 csv / xlsx / xls）</div>
+      <div class="fu">
+        <input class="fi-input" id="fi" type="file" onchange="onFilePicked()"
+          accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+        <label for="fi" class="bt fi-btn"><span class="ic">📎</span>选择文件</label>
+        <span id="fn" class="fi-name">未选择文件</span>
+      </div>
+      <div style="font-size:11px;color:#6a9a7a;margin-top:8px">也可直接粘贴CSV文本（含表头，需有 SMILES 列）</div>
+      <textarea id="ci" placeholder="Name,SMILES,HOMO,LUMO,S1,T1,f,Lambda_hole_eV,Lambda_electron_eV,..."></textarea></div>
+  </div>
+  <button class="bt p" style="width:100%;padding:13px;font-size:14px;font-weight:600;margin-top:6px;border-radius:10px" onclick="run()" id="rb">
+    生成报告 →</button>
+</div>
+
+<div id="s1" style="display:none"></div>
+<div id="s2" style="display:none"></div>
+
+<div class="footer">OLED Patent Scientist v1.0 </div>
+</div>
+
+<script>
+const F=["HOMO","LUMO","S1","T1","f","Dipole","Lambda_hole_eV","Lambda_electron_eV","n_atoms","Volume_Angstrom3","Alpha_iso_au","AIP_eV","AEA_eV"];
+const PT=[{id:"abstract",l:"摘要"},{id:"title",l:"标题"},{id:"techField",l:"技术领域"},{id:"bgArt",l:"背景技术"},{id:"invention",l:"发明内容"},{id:"claims",l:"权利要求书"},{id:"embodiment",l:"实施例"}];
+let m='s',R=[],si=0,pt='claims',U=null,ACFG=null,H=[],HID=null;
+
+async function api(url,opt={}){
+  const o={...opt};
+  o.credentials='same-origin';
+  return fetch(url,o);
+}
+
+function setAdmMsg(t,cls='note'){const e=document.getElementById('admMsg');e.className=cls;e.textContent=t;}
+function esc(t){return String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");}
+
+function syncAuthUi(){
+  const logged=!!U;
+  document.getElementById('who').textContent=logged?`用户: ${U.username}${U.is_admin?' (管理员)':''}`:'未登录';
+  document.getElementById('lb').style.display=logged?'none':'inline-flex';
+  document.getElementById('ob').style.display=logged?'inline-flex':'none';
+  document.getElementById('abm').style.display=(logged&&U.is_admin)?'inline-flex':'none';
+  if(!logged)document.getElementById('adminBox').style.display='none';
+  const rb=document.getElementById('rb');
+  if(rb){rb.disabled=!logged;rb.textContent=logged?'生成报告 →':'请先登录后运行';}
+}
+
+function gotoLogin(){location.href='/login';}
+
+async function refreshAuth(){
+  try{
+    const r=await api('/api/auth/me');
+    const j=await r.json();
+    U=j.logged_in?j.user:null;
+  }catch(_){U=null;}
+  syncAuthUi();
+  if(U)loadHistoryList();
+  else document.getElementById('histList').innerHTML='<div class="note">请先登录后查看历史记录</div>';
+  if(!U){
+    setTimeout(()=>{location.href='/login';},120);
+  }
+}
+
+async function logout(){
+  await api('/api/auth/logout',{method:'POST'});
+  U=null;ACFG=null;H=[];HID=null;syncAuthUi();gotoLogin();
+}
+
+function ymdDay(d){
+  const y=d.getFullYear();
+  const m=String(d.getMonth()+1).padStart(2,'0');
+  const day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+
+function historyDateKey(iso){
+  const d=new Date(iso||'');
+  if(!Number.isNaN(d.getTime()))return ymdDay(d);
+  return String(iso||'').slice(0,10)||'未知日期';
+}
+
+function historyDayLabel(dayKey){
+  const now=new Date();
+  const today=ymdDay(now);
+  const y=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);
+  const yesterday=ymdDay(y);
+  if(dayKey===today)return `今天 · ${dayKey}`;
+  if(dayKey===yesterday)return `昨天 · ${dayKey}`;
+  return dayKey;
+}
+
+function renderHistoryList(list){
+  const box=document.getElementById('histList');
+  if(!box)return;
+  if(!list||!list.length){box.innerHTML='<div class="note">暂无历史记录</div>';return;}
+  const groups=[];
+  const groupIdx={};
+  list.forEach(x=>{
+    const key=historyDateKey(x.created_at);
+    if(groupIdx[key]===undefined){
+      groupIdx[key]=groups.length;
+      groups.push({day:key,items:[]});
+    }
+    groups[groupIdx[key]].items.push(x);
+  });
+  box.innerHTML=groups.map(g=>{
+    const itemsHtml=g.items.map(x=>`
+      <div class="hitem ${x.id===HID?'on':''}" onclick="openHistory(${x.id})">
+        <div style="min-width:0;flex:1">
+          <div class="htitle" title="${esc(x.title)}">${esc(x.title)}</div>
+          <div class="hmeta">${esc((x.created_at||'').replace('T',' ').slice(0,19))} · ${esc(x.input_mode||'')} · 分子${(x.case_count??0)}个${(x.dedup_duplicate_count||0)>0?` · 去重${x.dedup_duplicate_count}条`:''}</div>
+        </div>
+        <div class="hops">
+          <button class="hop" onclick="event.stopPropagation();downloadHistoryJson(${x.id})">导出JSON</button>
+          <button class="hop" onclick="event.stopPropagation();downloadHistoryTxt(${x.id})">导出TXT</button>
+          <button class="hop" onclick="event.stopPropagation();renameHistory(${x.id})">重命名</button>
+          <button class="hop" onclick="event.stopPropagation();deleteHistory(${x.id})">删除</button>
+        </div>
+      </div>
+    `).join('');
+    return `<div class="hday">${esc(historyDayLabel(g.day))}</div>${itemsHtml}`;
+  }).join('');
+}
+
+async function loadHistoryList(){
+  const r=await api('/api/history/records');
+  if(!r.ok)return;
+  H=await r.json();
+  renderHistoryList(H);
+}
+
+async function openHistory(id){
+  const r=await api(`/api/history/records/${id}`);
+  const j=await r.json();
+  if(j.error){alert(j.error);return;}
+  R=j.results||[];
+  HID=id;
+  renderHistoryList(H);
+  if(!R.length){alert('该历史记录没有可展示的数据');return;}
+  si=0;
+  go(1);
+}
+
+async function renameHistory(id){
+  const old=(H.find(x=>x.id===id)||{}).title||'';
+  const title=prompt('输入新标题：',old);
+  if(title===null)return;
+  const t=title.trim();
+  if(!t)return;
+  const r=await api(`/api/history/records/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:t})});
+  const j=await r.json();
+  if(j.error){alert(j.error);return;}
+  await loadHistoryList();
+}
+
+async function deleteHistory(id){
+  if(!confirm('确认删除该历史记录？'))return;
+  const r=await api(`/api/history/records/${id}`,{method:'DELETE'});
+  const j=await r.json();
+  if(j.error){alert(j.error);return;}
+  if(HID===id){HID=null;}
+  await loadHistoryList();
+}
+
+function triggerDownload(url){
+  const a=document.createElement('a');
+  a.href=url;
+  a.style.display='none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function chooseExportIndex(total){
+  if(!Number.isFinite(total)||total<=1)return 0;
+  const raw=prompt(`该记录包含 ${total} 个分子结果。\n请输入要导出的序号(1-${total})：`,'1');
+  if(raw===null)return null;
+  const v=parseInt(String(raw).trim(),10);
+  if(!Number.isFinite(v)||v<1||v>total){alert(`请输入 1-${total} 之间的整数`);return null;}
+  return v-1;
+}
+
+async function downloadHistoryJson(id){
+  triggerDownload(`/api/history/records/${id}/export/json`);
+}
+
+async function downloadHistoryTxt(id){
+  const r=await api(`/api/history/records/${id}`);
+  const j=await r.json();
+  if(j.error){alert(j.error);return;}
+  const total=(j.results||[]).length;
+  if(!total){alert('该历史记录没有可导出的专利文书');return;}
+  const idx=chooseExportIndex(total);
+  if(idx===null)return;
+  triggerDownload(`/api/history/records/${id}/export/txt?idx=${idx}`);
+}
+
+function fillProviderOptions(cfg){
+  const p=document.getElementById('lp');
+  p.innerHTML='';
+  const set=new Set([...(cfg.active_providers||[])]);
+  (cfg.local_providers||[]).forEach(x=>set.add(x.name));
+  (cfg.cloud_providers||[]).forEach(x=>set.add(x.name));
+  if(!set.size)['local_ollama','local_vllm','local_llamacpp','deepseek','qwen','claude','chatgpt'].forEach(x=>set.add(x));
+  [...set].forEach(x=>{p.innerHTML+=`<option value="${x}">${x}</option>`;});
+}
+
+async function loadAdmin(){
+  const r=await api('/api/admin/llm/config');
+  const j=await r.json();
+  if(j.error){setAdmMsg(j.error,'err');return;}
+  ACFG=j;
+  document.getElementById('lm').value=j.mode||'auto';
+  document.getElementById('wd').value=j.local_model_weights_dir||'';
+  fillProviderOptions(j);
+  if((j.active_providers||[]).length)document.getElementById('lp').value=j.active_providers[0];
+  const k=j.cloud_providers||[];
+  const mask=k.map(x=>`${x.name}:${x.has_api_key?'已配置':'未配置'}`).join(' | ');
+  setAdmMsg(`当前链路: ${(j.active_providers||[]).join(' -> ')||'无'}；Key状态: ${mask}`,'note');
+  await loadAdminUsers();
+}
+
+async function toggleAdmin(){
+  const box=document.getElementById('adminBox');
+  if(box.style.display==='none'){box.style.display='block';await loadAdmin();}
+  else box.style.display='none';
+}
+
+async function saveMode(){
+  const mode=document.getElementById('lm').value;
+  const provider=document.getElementById('lp').value;
+  const r=await api('/api/admin/llm/mode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,provider})});
+  const j=await r.json();
+  if(j.error){setAdmMsg(j.error,'err');return;}
+  ACFG=j.config;setAdmMsg('调用方式已保存','ok');fillProviderOptions(ACFG);
+}
+
+async function saveApiKey(){
+  const provider=document.getElementById('kp').value;
+  const api_key=document.getElementById('kv').value.trim();
+  const r=await api('/api/admin/llm/api-key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider,api_key})});
+  const j=await r.json();
+  if(j.error){setAdmMsg(j.error,'err');return;}
+  document.getElementById('kv').value='';
+  ACFG=j.config;setAdmMsg(`${provider} API Key 已保存`,'ok');
+}
+
+async function saveWeightsDir(){
+  const weights_dir=document.getElementById('wd').value.trim();
+  const r=await api('/api/admin/llm/local-weights-dir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({weights_dir})});
+  const j=await r.json();
+  if(j.error){setAdmMsg(j.error,'err');return;}
+  ACFG=j.config;setAdmMsg('本地模型权重目录已保存','ok');
+}
+
+function onKeyFilePicked(){
+  const f=document.getElementById('kf').files[0];
+  document.getElementById('kfn').textContent=f?f.name:'未选择文件';
+}
+
+async function uploadApiKeyFile(){
+  const provider=document.getElementById('kp').value;
+  const f=document.getElementById('kf').files[0];
+  if(!f){setAdmMsg('请先选择Key文件','err');return;}
+  const fd=new FormData();fd.append('provider',provider);fd.append('key_file',f);
+  const r=await api('/api/admin/llm/api-key',{method:'POST',body:fd});
+  const j=await r.json();
+  if(j.error){setAdmMsg(j.error,'err');return;}
+  document.getElementById('kf').value='';document.getElementById('kfn').textContent='未选择文件';
+  ACFG=j.config;setAdmMsg(`${provider} API Key 文件上传成功`,'ok');
+}
+
+function renderUsers(users){
+  const p=document.getElementById('pendingBox');
+  const u=document.getElementById('usersBox');
+  const pending=(users||[]).filter(x=>x.status!=='approved');
+  const approved=(users||[]).filter(x=>x.status==='approved');
+
+  if(!pending.length)p.innerHTML='待审批用户：无';
+  else{
+    p.innerHTML='待审批用户：';
+    pending.forEach(x=>{
+      p.innerHTML+=`<div class="urow">
+        <span class="name">${x.username}</span>
+        <span class="meta">#${x.id} · ${x.status}</span>
+        <div class="ops">
+          <button class="bt" onclick="approveUser(${x.id})">批准</button>
+          <button class="bt" onclick="deleteUser(${x.id})">拒绝并删除</button>
+        </div>
+      </div>`;
+    });
+  }
+
+  if(!approved.length)u.innerHTML='用户列表：无';
+  else{
+    u.innerHTML='用户列表：';
+    approved.forEach(x=>{
+      const makeAdmin=x.is_admin?0:1;
+      u.innerHTML+=`<div class="urow">
+        <span class="name">${x.username}</span>
+        <span class="meta">#${x.id} · ${x.is_admin?'管理员':'普通用户'} · ${x.status}</span>
+        <div class="ops">
+          <button class="bt" onclick="setAdminUser(${x.id},${makeAdmin})">${x.is_admin?'取消管理员':'设为管理员'}</button>
+          <button class="bt" onclick="deleteUser(${x.id})">删除</button>
+        </div>
+      </div>`;
+    });
+  }
+}
+
+async function loadAdminUsers(){
+  const r=await api('/api/admin/users');
+  const j=await r.json();
+  if(j.error){setAdmMsg(j.error,'err');return;}
+  renderUsers(j.users||[]);
+}
+
+async function createUserByAdmin(){
+  const un=(document.getElementById('newU').value||'').trim();
+  const pw=(document.getElementById('newP').value||'').trim();
+  const is_admin=document.getElementById('newA').value==='1';
+  if(un.length<3){setAdmMsg('用户名至少3位','err');return;}
+  if(pw.length<6){setAdmMsg('密码至少6位','err');return;}
+  const r=await api('/api/admin/users/create',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({username:un,password:pw,is_admin})
+  });
+  const j=await r.json();
+  if(j.error){setAdmMsg(j.error,'err');return;}
+  document.getElementById('newU').value='';
+  document.getElementById('newP').value='';
+  document.getElementById('newA').value='0';
+  setAdmMsg(`账号 ${un} 已创建`,'ok');
+  renderUsers(j.users||[]);
+}
+
+async function approveUser(uid){
+  const r=await api(`/api/admin/users/${uid}/approve`,{method:'POST'});
+  const j=await r.json();
+  if(j.error){setAdmMsg(j.error,'err');return;}
+  setAdmMsg(`已批准用户 #${uid}`,'ok');
+  renderUsers(j.users||[]);
+}
+
+async function setAdminUser(uid,is_admin){
+  const r=await api(`/api/admin/users/${uid}/set-admin`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({is_admin:!!is_admin})});
+  const j=await r.json();
+  if(j.error){setAdmMsg(j.error,'err');return;}
+  setAdmMsg(`用户 #${uid} 权限已更新`,'ok');
+  renderUsers(j.users||[]);
+}
+
+async function deleteUser(uid){
+  const r=await api(`/api/admin/users/${uid}`,{method:'DELETE'});
+  const j=await r.json();
+  if(j.error){setAdmMsg(j.error,'err');return;}
+  setAdmMsg(`用户 #${uid} 已删除`,'ok');
+  renderUsers(j.users||[]);
+}
+
+(function(){
+  const d=document.getElementById('df');
+  F.forEach(f=>{d.innerHTML+=`<div><label>${f}</label><input id="f-${f}" placeholder="—"></div>`;});
+  api('/api/health').then(r=>r.json()).then(d=>{
+    document.getElementById('rk').textContent='RDKit: '+(d.rdkit?'✓':'regex模式');
+    document.getElementById('rk').style.color=d.rdkit?'#10a37f':'#d97706';
+  }).catch(()=>{});
+  refreshAuth();
+})();
+
+function md(v){m=v;document.getElementById('bS').className='bt'+(v==='s'?' on':'');document.getElementById('bC').className='bt'+(v==='c'?' on':'');
+  document.getElementById('iS').style.display=v==='s'?'block':'none';document.getElementById('iC').style.display=v==='c'?'block':'none';}
+
+const SAM=`Name,SMILES,n_atoms,HOMO,LUMO,S1,T1,Dipole,f,Lambda_hole_eV,Lambda_electron_eV,Alpha_iso_au,Volume_Angstrom3,AIP_eV,AEA_eV
+CN120040474A_m024,c1ccc(-c2nc3cc(-c4cc(-c5cccc(-c6cc(-c7ccc8oc(-c9ccccc9)nc8c7)nc7c6ccc6cccnc67)c5)c5ccc6cccnc6c5n4)ccc3o2)cc1,,-5.7558,-1.723,3.6063,2.58,1.5564,0.0713,0.18,0.22,285.3,312.5,6.82,1.45
+CN120040474A_m009,c1ccc(-c2nc3cccc(-c4cc(-c5cccc(-c6cc(-c7cccc8nc(-c9ccccc9)sc78)nc7c6ccc6cccnc67)c5)c5ccc6cccnc6c5n4)c3s2)cc1,,-5.8042,-1.9127,3.4357,2.5027,4.8426,0.1394,0.21,0.19,398.5,462.1,6.55,1.52
+CN120040474A_m010,c1ccc(-c2nc3cccc(-c4cc(-c5cccc(-c6cc(-c7cccc8nc(-c9ccccn9)sc78)nc7c6ccc6cccnc67)c5)c5ccc6cccnc6c5n4)c3s2)nc1,,-5.7669,-1.8651,3.5309,2.5065,3.7034,0.2435,0.12,0.35,388.7,445.8,6.12,1.88`;
+function dlSample(){
+  const b=new Blob(['\\ufeff'+SAM],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);
+  a.download='oled_input_sample.csv';
+  a.click();
+}
+function onFilePicked(){
+  const f=document.getElementById('fi').files[0];
+  document.getElementById('fn').textContent=f?f.name:'未选择文件';
+}
+
+function go(n){if(n>0&&!R.length)return;[0,1,2].forEach(i=>{document.getElementById('s'+i).style.display=i===n?'block':'none';
+  document.getElementById('stp').children[i].className=i===n?'on':i<n?'dn':'';});if(n===1)r1();if(n===2)r2();}
+
+function scCls(s){return s>=80?'sc-a':s>=60?'sc-b':s>=40?'sc-c':'sc-d';}
+function scHx(s){return s>=80?'#10a37f':s>=60?'#3b82f6':s>=40?'#d97706':'#ef4444';}
+function barC(v){return v>0.6?'#10a37f':v>0.3?'#3b82f6':'#d4d4d8';}
+
+async function run(){const b=document.getElementById('rb');b.textContent='处理中…';b.disabled=true;
+  try{
+  if(!U){alert('请先登录后再运行分析');gotoLogin();return;}
+  let res;
+  if(m==='s'){const sm=document.getElementById('si').value.trim();if(!sm){alert('请输入SMILES');return;}
+    const d={SMILES:sm};F.forEach(f=>{const v=document.getElementById('f-'+f).value;if(v!=='')d[f]=parseFloat(v);});
+    res=await api('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({smiles:sm,data:d})});}
+  else{const file=document.getElementById('fi').files[0];const csv=document.getElementById('ci').value.trim();
+    if(file){const fd=new FormData();fd.append('file',file);
+      res=await api('/api/analyze',{method:'POST',body:fd});}
+    else{if(!csv){alert('请上传csv/xlsx/xls文件，或粘贴CSV文本');return;}
+      res=await api('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({csv})});}}
+  if(res.status===401){U=null;syncAuthUi();alert('登录已失效，请重新登录');gotoLogin();return;}
+  const j=await res.json();if(j.error){alert(j.error);return;}R=j.results||[];si=0;
+  HID=j.history_id||null;
+  loadHistoryList();
+  if(!R.length){alert('未解析到有效分子，请确认SMILES列存在且不为空');go(0);return;}
+  go(1);
+  }catch(e){alert(e.message);}finally{if(U){b.textContent='生成报告 →';b.disabled=false;}else{syncAuthUi();}}}
+
+function sel(i){si=i;r1();}
+
+// ═══════ STEP 1: 分析报告 ═══════
+function r1(){
+  const o=R[si];if(!o||o.error){document.getElementById('s1').innerHTML=`<div class="cd">错误: ${o?.error||'无数据'}</div>`;return;}
+  // 后端字段路径 (已对齐PatentCase.to_dict())
+  const P=o.parsed||{};           // Agent1
+  const RP=o.role_prediction||{}; // Agent5
+  const INN=o.innovations||[];    // Agent2
+  const NOV=o.novelty_check||{};  // Agent3
+  const EC=o.evidence_chain||{};  // Agent4
+  const RV=o.review||{};          // Agent7
+  const DRF=o.draft||{};          // Agent6
+  const GS=P.group_summary||{};   // P2: 基团总结
+  const FS=P.formula_summary||{}; // P2: 通式总结
+  const EX=DRF.example_pack||{};  // P3: 实施例包
+  const ST=DRF.sentence_trace||{}; // P4: 句子级溯源
+  const ST_SCHEMA=ST.schema_version||'';
+  const ST_INV=ST.invention||[];
+  const ST_CLM=ST.claims||[];
+  const ST_EMB=ST.embodiment||[];
+  const M=o.meta||{};
+  const IG=M.input_guard||{};     // Agent0
+  const DM=M.dedup||{};
+  const UC=IG.unit_conversions||[];
+  const RW=IG.range_warnings||[];
+  const MK=IG.missing_key_fields||[];
+  const RM=IG.removed_fragments||[];
+  const DR=DM.duplicate_row_indices||[];
+  const CF=DM.conflict_fields||[];
+  const comp=P.computed_summary||{};
+  const scaff=P.scaffolds||[];
+  const donors=P.donor_subs||[];
+  const acceptors=P.acceptor_subs||[];
+  const mods=P.modifiers||[];
+  const roles=RP.role_scores||{};
+  let h='';
+
+  // 分子选择器(批量)
+  if(R.length>1){h+=`<div class="cd" style="padding:10px 14px;display:flex;gap:4px;flex-wrap:wrap">`;
+    R.forEach((x,i)=>{const s=x.review?.summary?.score||0;
+      h+=`<button class="bt mol-bt${i===si?' on':''}" onclick="sel(${i})">${x.input?.name||x.name||'#'+(i+1)} <span style="opacity:.6">${s}分</span></button>`;});h+=`</div>`;}
+
+  // ── 管道日志 (折叠) ──
+  h+=`<div class="collapse"><div class="collapse-hd" onclick="this.classList.toggle('open')"><span class="arrow">▶</span><div class="ch"><span class="ic">📜</span>管道日志</div><span class="badge">${(o.meta?.pipeline_log||[]).length}步</span></div><div class="collapse-bd">`;
+  (o.meta?.pipeline_log||[]).forEach(l=>{
+    const a=l.agent.replace('Agent','').replace('_',' ');
+    h+=`<div style="font-size:11px;color:#555;margin-bottom:1px"><span style="color:#10a37f;font-weight:600;font-size:10px">[${a}]</span> ${l.message}</div>`;});
+  h+=`</div></div>`;
+
+  // ── A0: 输入质量门控 ──
+  h+=`<div class="collapse"><div class="collapse-hd open" onclick="this.classList.toggle('open')"><span class="arrow">▶</span><div class="ch"><span class="ic">🧭</span>A0 输入质量门控</div><span class="badge">${esc(IG.status||'n/a')}</span></div><div class="collapse-bd">`;
+  if(!Object.keys(IG).length){
+    h+=`<div style="font-size:11px;color:#6a9a7a">当前记录无A0门控信息（可能为历史旧数据）。</div>`;
+  }else{
+    h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">`;
+    h+=`<span class="tg tg-ok">路由: ${esc(IG.route||'unknown')}</span>`;
+    h+=`<span class="tg tg-app">片段数: ${IG.fragment_count===undefined?'-':IG.fragment_count}</span>`;
+    h+=`<span class="tg tg-app">单位转换: ${UC.length}</span>`;
+    h+=`<span class="tg ${RW.length?'tg-risk':'tg-ok'}">范围告警: ${RW.length}</span>`;
+    h+=`<span class="tg ${MK.length?'tg-risk':'tg-ok'}">关键字段缺失: ${MK.length}</span>`;
+    h+=`</div>`;
+
+    if(RM.length){
+      h+=`<div class="lb">去除片段 (${RM.length}个)</div>`;
+      RM.forEach(x=>{h+=`<span class="tg tg-risk">${esc(x)}</span>`;});
+    }
+    if(MK.length){
+      h+=`<div class="lb">缺失关键字段</div>`;
+      MK.forEach(x=>{h+=`<span class="tg tg-risk">${esc(x)}</span>`;});
+    }
+    if(UC.length){
+      h+=`<div class="lb">单位/符号归一化 (${UC.length}项)</div>`;
+      UC.forEach(x=>{h+=`<div style="font-size:11px;color:#555;margin-bottom:2px;padding-left:10px;border-left:2px solid rgba(0,0,0,.06)">${esc(x.field)}: ${esc(x.from)} → ${esc(x.to)}</div>`;});
+    }
+    if(RW.length){
+      h+=`<div class="lb">范围异常告警 (${RW.length}项)</div>`;
+      RW.forEach(x=>{h+=`<div style="font-size:11px;color:#92400e;margin-bottom:2px;padding-left:10px;border-left:2px solid rgba(245,166,35,.35)">${esc(x.field)}=${esc(x.value)} (期望 ${esc((x.expected||[]).join(' ~ '))})</div>`;});
+    }
+  }
+
+  h+=`<div class="lb">任务追踪</div>`;
+  h+=`<div style="display:flex;gap:6px;flex-wrap:wrap">`;
+  h+=`<span class="tg tg-app">trace_id: ${esc(M.trace_id||'-')}</span>`;
+  h+=`<span class="tg tg-app">task_id: ${esc(M.task_id||'-')}</span>`;
+  h+=`<span class="tg tg-app">row_index: ${M.row_index===undefined?'-':M.row_index}</span>`;
+  h+=`</div>`;
+
+  if(DM.duplicate_count||DR.length||CF.length){
+    h+=`<div class="lb">批量去重审计</div>`;
+    h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px">`;
+    h+=`<span class="tg tg-app">重复条目: ${DM.duplicate_count||0}</span>`;
+    if(DR.length)h+=`<span class="tg tg-app">重复行号: ${esc(DR.join(', '))}</span>`;
+    h+=`</div>`;
+    if(CF.length){
+      h+=`<div style="font-size:11px;color:#92400e;margin-bottom:2px">冲突字段:</div>`;
+      CF.forEach(x=>{h+=`<span class="tg tg-risk">${esc(x)}</span>`;});
+    }
+  }
+  h+=`</div></div>`;
+
+  // ── A5: 角色判断 ──
+  h+=`<div class="cd"><div class="ch"><span class="ic">🎯</span>A5 材料角色判断</div>`;
+  h+=`<div style="display:flex;gap:14px;align-items:center;margin-bottom:10px;flex-wrap:wrap">`;
+  h+=`<div style="font-size:17px;font-weight:700;color:#1a5c3a">${RP.primary_role||'?'}</div>`;
+  h+=`<div style="font-size:12px;color:#6a9a7a">${RP.mechanism||''} · ${RP.color||''} ${RP.wavelength_nm?'('+RP.wavelength_nm.toFixed(0)+'nm)':''}</div>`;
+  h+=`<span class="badge">置信度 ${RP.confidence||0}%</span></div>`;
+  // role bars
+  Object.entries(roles).sort((a,b)=>b[1]-a[1]).forEach(([r,s])=>{
+    h+=`<div class="rb"><span class="nm">${r}</span><div class="bg"><div class="br" style="width:${s*100}%;background:${barC(s)}"></div></div><span class="vl">${(s*100).toFixed(0)}%</span></div>`;});
+  // reasons
+  if(RP.reasons?.length){h+=`<div class="lb" style="margin-top:8px">判断理由</div>`;
+    RP.reasons.forEach(r=>{h+=`<div style="font-size:11px;color:#555;padding-left:10px;border-left:2px solid rgba(0,0,0,.06);margin-bottom:2px">${r}</div>`;});}
+  // scenes
+  if(RP.application_scenes?.length){h+=`<div class="lb">应用场景</div>`;
+    RP.application_scenes.forEach(s=>{h+=`<span class="tg tg-app">${s}</span>`;});}
+  h+=`</div>`;
+
+  // ── A1: 结构识别 ──
+  h+=`<div class="cd"><div class="ch"><span class="ic">🔬</span>A1 结构识别</div>`;
+  [{l:"核心骨架",a:scaff,c:"tg-s"},{l:"给电子取代基",a:donors,c:"tg-d"},{l:"吸电子取代基",a:acceptors,c:"tg-a"},{l:"修饰基",a:mods,c:"tg-m"}].forEach(({l,a,c})=>{
+    if(!a.length)return;h+=`<div class="lb">${l}</div>`;
+    a.forEach(x=>{h+=`<span class="tg ${c}">${x.abbr} — ${x.name}${x.count>1?' ×'+x.count:''}${x.strength&&x.strength!=='—'?' ['+x.strength+']':''}</span>`;});});
+  if(P.system_type){h+=`<div style="margin-top:6px;font-size:11px;color:#6a9a7a">体系类型: <b style="color:#1a5c3a">${P.system_type}</b></div>`;}
+
+  // ── P2: 基团总结 + 通式总结 ──
+  if(Object.keys(GS).length||Object.keys(FS).length){
+    h+=`<div class="lb">P2 基团/通式总结</div>`;
+  }
+  if(GS.structural_features){
+    const sf=GS.structural_features||{};
+    h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px">`;
+    h+=`<span class="tg tg-app">D-A结构: ${sf.has_da_architecture?'是':'否'}</span>`;
+    h+=`<span class="tg tg-app">刚性: ${esc(sf.rigidity_level||'-')}</span>`;
+    h+=`<span class="tg tg-app">共轭: ${esc(sf.conjugation_level||'-')}</span>`;
+    if(sf.bridge_features?.length)h+=`<span class="tg tg-app">桥连特征: ${esc(sf.bridge_features.join('/'))}</span>`;
+    h+=`</div>`;
+  }
+  if(GS.property_impacts?.length){
+    h+=`<div class="lb">基团作用解释</div>`;
+    GS.property_impacts.slice(0,3).forEach(p=>{h+=`<div style="font-size:11px;color:#555;margin-bottom:2px;padding-left:10px;border-left:2px solid rgba(0,0,0,.06)">${esc(p.factor||'')}: ${esc(p.effect||'')}</div>`;});
+  }
+  if(FS.general_formula_draft){
+    h+=`<div class="lb">通式草案</div>`;
+    h+=`<div style="font-size:11px;color:#1a5c3a;white-space:pre-wrap;background:rgba(255,255,255,.5);padding:6px 9px;border-radius:6px">${esc(FS.general_formula_label||'通式(I)')}: ${esc(FS.general_formula_draft)}</div>`;
+  }
+  if(FS.claim_variable_definitions?.length){
+    h+=`<div class="lb">变量定义</div>`;
+    FS.claim_variable_definitions.slice(0,4).forEach(v=>{h+=`<span class="tg tg-ok">${esc(v)}</span>`;});
+  }
+
+  h+=`</div>`;
+
+  // ── A2: 创新点 ──
+  if(INN.length){h+=`<div class="cd"><div class="ch"><span class="ic">💡</span>A2 创新点候选 (${INN.length}个)</div>`;
+    INN.forEach(ic=>{h+=`<div class="ic-box"><div class="ic-hd">${ic.id} <span class="ic-tp">[${ic.type}] conf=${ic.confidence}</span></div>`;
+      h+=`<div class="ic-body">${ic.core_claim}</div>`;
+      if(ic.support?.length){ic.support.forEach(s=>{h+=`<div class="ic-sup">✓ ${s}</div>`;});}
+      if(ic.risks?.length){ic.risks.forEach(r=>{h+=`<div class="ic-risk">⚠ ${r}</div>`;});}
+      h+=`</div>`;});h+=`</div>`;}
+
+  // ── P3: 实施例/对比例/器件例 ──
+  if(Object.keys(EX).length){
+    const REP=EX.representative||{};
+    const DEV=EX.device_example||{};
+    const CES=EX.comparatives||[];
+    h+=`<div class="cd"><div class="ch"><span class="ic">🧪</span>P3 实施例链路</div>`;
+    h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">`;
+    h+=`<span class="tg tg-ok">代表化合物: ${esc(REP.id||'Ex-1')} ${esc(REP.name||'')}</span>`;
+    h+=`<span class="tg tg-app">对比例: ${CES.length}个</span>`;
+    h+=`<span class="tg tg-app">目标EQE: ${esc(DEV.target_eqe||'-')}</span>`;
+    h+=`</div>`;
+    if(DEV.structure){
+      h+=`<div style="font-size:11px;color:#555;white-space:pre-wrap;background:rgba(255,255,255,.5);padding:8px 10px;border-radius:6px">器件结构: ${esc(DEV.structure)}</div>`;
+    }
+    if(CES.length){
+      h+=`<div class="lb">对比例设计</div>`;
+      CES.forEach(c=>{h+=`<div style="font-size:11px;color:#555;margin-bottom:2px;padding-left:10px;border-left:2px solid rgba(0,0,0,.06)">${esc(c.id||'CE')}: ${esc(c.description||'')}</div>`;});
+    }
+    h+=`</div>`;
+  }
+
+  // ── A3: 新颖性预筛 ──
+  const ps=NOV.patentability_score||{};
+  if(ps.total!==undefined){
+    const pct=ps.total/15*100;const rl=ps.risk_level||'?';
+    const rlC=rl==='low'?'#10a37f':rl==='medium'?'#d97706':'#ef4444';
+    h+=`<div class="cd"><div class="ch"><span class="ic">🔍</span>A3 新颖性预筛</div>`;
+    h+=`<div class="nm-box"><span style="font-size:11px;color:#6a9a7a;min-width:80px">N=${ps.novelty} I=${ps.inventiveness} S=${ps.supportability}</span>`;
+    h+=`<div class="meter"><div class="fill" style="width:${pct}%;background:${rlC}"></div></div>`;
+    h+=`<span style="font-size:13px;font-weight:700;color:${rlC}">${ps.total}/15 ${rl}</span></div>`;
+    (NOV.risk_flags||[]).forEach(f=>{h+=`<span class="tg tg-risk">⚠ ${f}</span>`;});
+    (NOV.differentiation_points||[]).forEach(d=>{h+=`<span class="tg tg-ok">✓ ${d}</span>`;});
+    if(NOV.recommendation){h+=`<div style="margin-top:6px;font-size:11px;color:#555;white-space:pre-wrap;background:rgba(255,255,255,.5);padding:8px 10px;border-radius:6px">${NOV.recommendation}</div>`;}
+    // nearest prior art
+    if(NOV.nearest_prior_art?.length){h+=`<div class="lb">最近似公知材料</div>`;
+      NOV.nearest_prior_art.forEach(p=>{h+=`<span class="tg tg-risk">${p.name} (${p.role}) sim=${p.similarity}</span>`;});}
+    h+=`</div>`;}
+
+  // ── A4: 证据链 (折叠，默认展开) ──
+  if(EC.technical_effect){h+=`<div class="collapse"><div class="collapse-hd open" onclick="this.classList.toggle('open')"><span class="arrow">▶</span><div class="ch"><span class="ic">📐</span>A4 证据链</div><span class="badge">${(EC.structure||[]).length+((EC.property||[]).length)+((EC.technical_effect||[]).length)}条</span></div><div class="collapse-bd">`;
+    if(EC.schema_version){h+=`<div style="font-size:11px;color:#6a9a7a;margin-bottom:6px">schema: ${esc(EC.schema_version)}</div>`;}
+    h+=`<div class="lb">结构证据 (${(EC.structure||[]).length}条)</div>`;
+    (EC.structure||[]).forEach(e=>{const meta=[e.evidence_id?`ID:${e.evidence_id}`:'',e.level?`层级:${e.level}`:'',e.source_type?`来源:${e.source_type}`:'',(e.allowed_sections||[]).length?`可用:${(e.allowed_sections||[]).join('/')}`:''].filter(Boolean).join(' · ');
+      const span=(e.support_span||[]).slice(0,2).join(' | ');
+      h+=`<div class="ev ev-h">${e.claim}<span class="cf">[${e.confidence}]</span>${meta?`<div style="font-size:10px;opacity:.75;margin-top:2px">${esc(meta)}</div>`:''}${span?`<div style="font-size:10px;opacity:.68;margin-top:1px">${esc(span)}</div>`:''}</div>`;});
+    h+=`<div class="lb">性质证据 (${(EC.property||[]).length}条)</div>`;
+    (EC.property||[]).slice(0,6).forEach(e=>{const cls=e.confidence==='high'?'ev-h':e.confidence==='low'?'ev-l':'ev-m';
+      const meta=[e.evidence_id?`ID:${e.evidence_id}`:'',e.level?`层级:${e.level}`:'',e.source_type?`来源:${e.source_type}`:'',(e.allowed_sections||[]).length?`可用:${(e.allowed_sections||[]).join('/')}`:''].filter(Boolean).join(' · ');
+      const span=(e.support_span||[]).slice(0,2).join(' | ');
+      h+=`<div class="ev ${cls}">${e.claim}<span class="cf">[${e.confidence}]</span>${meta?`<div style="font-size:10px;opacity:.75;margin-top:2px">${esc(meta)}</div>`:''}${span?`<div style="font-size:10px;opacity:.68;margin-top:1px">${esc(span)}</div>`:''}</div>`;});
+    if((EC.property||[]).length>6){h+=`<div style="font-size:11px;color:#9ab;padding-left:12px">...还有${EC.property.length-6}条</div>`;}
+    h+=`<div class="lb">技术效果 (${(EC.technical_effect||[]).length}条)</div>`;
+    (EC.technical_effect||[]).forEach(e=>{const cls=e.confidence==='high'?'ev-h':e.confidence==='low'?'ev-l':'ev-m';
+      const meta=[e.evidence_id?`ID:${e.evidence_id}`:'',e.level?`层级:${e.level}`:'',e.source_type?`来源:${e.source_type}`:'',(e.allowed_sections||[]).length?`可用:${(e.allowed_sections||[]).join('/')}`:''].filter(Boolean).join(' · ');
+      const span=(e.support_span||[]).slice(0,2).join(' | ');
+      h+=`<div class="ev ${cls}">${e.claim}<span class="cf">[${e.confidence}]</span>${e.requires?' <span style="font-size:10px;color:#b45309">→需: '+e.requires+'</span>':''}${meta?`<div style="font-size:10px;opacity:.75;margin-top:2px">${esc(meta)}</div>`:''}${span?`<div style="font-size:10px;opacity:.68;margin-top:1px">${esc(span)}</div>`:''}</div>`;});
+    if(EC.data_gaps?.length){h+=`<div class="lb">数据缺口 (${EC.data_gaps.length}个)</div>`;
+      EC.data_gaps.forEach(g=>{h+=`<span class="tg tg-risk">${g.importance}: ${g.field}</span>`;});}
+    const oc=EC.overall_confidence||{};
+    if(oc.evidence_completeness){h+=`<div style="margin-top:6px;font-size:11px;color:#6a9a7a">完整度: ${oc.evidence_completeness}</div>`;}
+    h+=`</div></div>`;}
+
+  // ── P4: 句子级溯源 ──
+  if(ST_INV.length||ST_CLM.length||ST_EMB.length){
+    const totalSt=ST_INV.length+ST_CLM.length+ST_EMB.length;
+    h+=`<div class="collapse"><div class="collapse-hd open" onclick="this.classList.toggle('open')"><span class="arrow">▶</span><div class="ch"><span class="ic">🧷</span>P4 句子级溯源</div><span class="badge">${totalSt}条</span></div><div class="collapse-bd">`;
+    h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">`;
+    h+=`<span class="tg tg-app">发明内容: ${ST_INV.length}</span>`;
+    h+=`<span class="tg tg-app">权利要求: ${ST_CLM.length}</span>`;
+    h+=`<span class="tg tg-app">实施例: ${ST_EMB.length}</span>`;
+    if(ST_SCHEMA)h+=`<span class="tg tg-ok">schema: ${esc(ST_SCHEMA)}</span>`;
+    h+=`</div>`;
+    if(ST_CLM.length){
+      h+=`<div class="lb">权利要求证据映射</div>`;
+      ST_CLM.slice(0,8).forEach(ct=>{
+        const eids=(ct.evidence_ids||[]).filter(Boolean);
+        const stypes=(ct.source_types||[]).filter(Boolean);
+        const conf=ct.confidence||'info';
+        const no=ct.claim_no??'?';
+        h+=`<div style="font-size:11px;color:#555;margin-bottom:2px;padding-left:10px;border-left:2px solid rgba(0,0,0,.06)">权利要求${no}: ${esc(eids.length?eids.join(', '):'无证据ID')} · ${esc(conf)}${stypes.length?` · 来源:${esc(stypes.join('/'))}`:''}</div>`;
+      });
+      if(ST_CLM.length>8){h+=`<div style="font-size:11px;color:#9ab;padding-left:12px">...还有${ST_CLM.length-8}条映射</div>`;}
+    }
+    h+=`</div></div>`;
+  }
+
+  // ── A7: 审查报告 (保持展开) ──
+  const rvs=RV.summary||{};
+  if(rvs.score!==undefined){h+=`<div class="cd"><div class="ch"><span class="ic">📋</span>A7 三角色审查</div>`;
+    h+=`<div style="display:flex;align-items:center;gap:14px;margin-bottom:10px">`;
+    h+=`<div class="sc ${scCls(rvs.score)}">${rvs.score}</div>`;
+    h+=`<div><div style="font-size:14px;font-weight:600;color:${scHx(rvs.score)}">${rvs.grade||''}</div>`;
+    h+=`<div style="font-size:11px;color:#6a9a7a">致命${rvs.fatal_count||0} · 中度${rvs.moderate_count||0} · 建议${rvs.optional_count||0}</div></div></div>`;
+    // issues by reviewer
+    ['reviewer_a','reviewer_b','reviewer_c'].forEach(rk=>{const rv2=RV[rk];if(!rv2||!rv2.issues?.length)return;
+      h+=`<div class="lb">${rv2.reviewer||rk}</div>`;
+      rv2.issues.forEach(i=>{h+=`<div class="iss ${i.severity}"><div class="dt"></div><div>${i.description}</div></div>`;});});
+    if(rvs.key_recommendations?.length){h+=`<div class="lb">改进建议</div>`;
+      rvs.key_recommendations.forEach(r=>{h+=`<div style="font-size:12px;color:#1a5c3a;padding:4px 0">${r}</div>`;});}
+    h+=`</div>`;}
+
+  h+=`<div class="btr"><button class="bt" onclick="go(0)">← 返回输入</button><button class="bt p" style="flex:1" onclick="go(2)">查看专利文书 →</button></div>`;
+  document.getElementById('s1').innerHTML=h;
+}
+
+// ═══════ STEP 2: 专利文书 ═══════
+function spt(id){pt=id;r2();}
+function r2(){const o=R[si];if(!o)return;const D=o.draft||{};
+  let h='';
+  // mol selector
+  if(R.length>1){h+=`<div class="cd" style="padding:8px 12px;display:flex;gap:4px;flex-wrap:wrap">`;
+    R.forEach((x,i)=>{h+=`<button class="bt mol-bt${i===si?' on':''}" onclick="si=${i};r2()">${x.input?.name||x.name||'#'+(i+1)}</button>`;});h+=`</div>`;}
+  // tabs
+  h+=`<div class="tabs">`;PT.forEach(t=>{h+=`<button class="${pt===t.id?'on':''}" onclick="spt('${t.id}')">${t.l}</button>`;});h+=`</div>`;
+  // content
+  h+=`<div class="cd"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">`;
+  h+=`<div class="ch" style="margin:0"><span class="ic">📝</span>${PT.find(t=>t.id===pt)?.l||''}</div>`;
+  h+=`<button class="bt" onclick="cpS()" style="padding:3px 10px;font-size:10px">复制此节</button></div>`;
+  h+=`<div class="pt">`;
+  if(pt==='claims')(D.claims||[]).forEach((c,i)=>{h+=`<div style="margin-bottom:12px;padding-bottom:12px;${i<(D.claims||[]).length-1?'border-bottom:1px solid rgba(0,0,0,.04)':''}">${c}</div>`;});
+  else h+=D[pt]||'(未生成)';
+  h+=`</div></div>`;
+  // 模板信息
+  if(D.template_used){h+=`<div style="font-size:10px;color:#9ab;margin-bottom:8px;padding-left:4px">模板: 背景=${D.template_used.background} · 器件=${D.template_used.device}</div>`;}
+  // buttons
+  h+=`<div class="btr" style="margin-top:6px"><button class="bt" onclick="go(1)">← 分析报告</button><button class="bt p" style="flex:1" onclick="cpF()">复制完整专利文书</button><button class="bt b" onclick="dl()">下载TXT</button></div>`;
+  document.getElementById('s2').innerHTML=h;
+}
+
+function cpS(){const o=R[si];if(!o)return;const D=o.draft||{};navigator.clipboard.writeText(pt==='claims'?(D.claims||[]).join('\n\n'):D[pt]||'');}
+function cpF(){const o=R[si];if(!o)return;const D=o.draft||{};
+  navigator.clipboard.writeText(['【发明名称】\n'+(D.title||''),'【摘要】\n'+(D.abstract||''),'【技术领域】\n'+(D.techField||''),
+    '【背景技术】\n'+(D.bgArt||''),'【发明内容】\n'+(D.invention||''),'【权利要求书】\n'+(D.claims||[]).join('\n\n'),
+    '【具体实施方式】\n'+(D.embodiment||'')].join('\n\n'));}
+function dl(){const o=R[si];if(!o)return;const D=o.draft||{};
+  const t=['【发明名称】\n'+(D.title||''),'【摘要】\n'+(D.abstract||''),'【技术领域】\n'+(D.techField||''),
+    '【背景技术】\n'+(D.bgArt||''),'【发明内容】\n'+(D.invention||''),'【权利要求书】\n'+(D.claims||[]).join('\n\n'),
+    '【具体实施方式】\n'+(D.embodiment||'')].join('\n\n');
+  const b=new Blob([t],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=(o.input?.name||'patent')+'_专利.txt';a.click();}
+</script>
+</body></html>

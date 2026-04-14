@@ -1,0 +1,70 @@
+# known_materials.yaml — OLED公知材料数据库
+# ============================================
+# 用于Agent3新颖性预筛的相似性比对基准库
+# 覆盖: 主体/传输/发光/注入/阻挡 全部功能层
+
+# ── 主体材料 (Host) ──
+host:
+  - {name: CBP, smiles: "c1ccc(-c2ccc(-n3c4ccccc4c4ccccc43)cc2)cc1", note: "经典蓝/绿光主体, T1≈2.56eV"}
+  - {name: mCBP, smiles: "c1ccc(-c2cccc(-n3c4ccccc4c4ccccc43)c2)cc1", note: "间位CBP, T1≈2.9eV, 蓝光主体"}
+  - {name: mCP, smiles: "c1ccc(-n2c3ccccc3c3ccccc32)cc1", note: "咔唑类主体, T1≈2.9eV"}
+  - {name: DPEPO, smiles: "O=P(c1ccccc1)(c1ccccc1)c1ccc(Oc2ccc(P(=O)(c3ccccc3)c3ccccc3)cc2)cc1", note: "磷氧双极主体, T1≈3.0eV"}
+  - {name: PPT, smiles: "", note: "磷氧三嗪主体"}
+  - {name: CzSi, smiles: "", note: "硅基咔唑主体, 高T1"}
+  - {name: SimCP, smiles: "", note: "硅桥咔唑主体"}
+  - {name: TCTA, smiles: "", note: "三咔唑三苯胺, 空穴型主体/EBL"}
+  - {name: mCPCN, smiles: "", note: "氰基咔唑主体"}
+  - {name: 26DCzPPy, smiles: "", note: "二咔唑吡啶主体"}
+
+# ── 空穴传输材料 (HTM) ──
+htm:
+  - {name: NPB, smiles: "c1ccc(-c2ccc(N(c3ccccc3)c3ccc4ccccc4c3)cc2)cc1", note: "最经典HTL, HOMO≈-5.4eV"}
+  - {name: TAPC, smiles: "CC(c1ccc(N(c2ccccc2)c2ccccc2)cc1)(C)c1ccc(N(c2ccccc2)c2ccccc2)cc1", note: "高迁移率HTL"}
+  - {name: PEDOT-PSS, smiles: "", note: "导电聚合物HIL/HTL"}
+  - {name: Spiro-OMeTAD, smiles: "", note: "螺芴HTL(也用于钙钛矿)"}
+  - {name: TSBPA, smiles: "", note: "三苯胺类HTL"}
+
+# ── 电子传输材料 (ETM) ──
+etm:
+  - {name: TmPyPB, smiles: "c1cnc(-c2cc(-c3ccccn3)cc(-c3ccccn3)c2)cc1", note: "三吡啶苯ETL"}
+  - {name: BPhen, smiles: "c1ccc2c(-c3ccc4ccccc4n3)ccc3ccccc3c2n1", note: "邻菲罗啉ETL/HBL"}
+  - {name: TPBi, smiles: "", note: "苯并咪唑ETL, 高T1"}
+  - {name: B3PYMPM, smiles: "", note: "嘧啶ETL"}
+  - {name: Bphen, smiles: "", note: "浴铜灵ETL"}
+  - {name: PO-T2T, smiles: "", note: "磷氧三嗪ETL"}
+
+# ── TADF发光材料 ──
+tadf:
+  - {name: 4CzIPN, smiles: "N#Cc1cc(C#N)c(-n2c3ccccc3c3ccccc32)c(-n2c3ccccc3c3ccccc32)c1-n1c2ccccc2c2ccccc21", note: "经典绿光TADF, ΔEST≈0.08eV"}
+  - {name: 2CzPN, smiles: "", note: "双咔唑氰基苯TADF"}
+  - {name: DMAC-DPS, smiles: "", note: "吖啶-砜基TADF"}
+  - {name: ACRFLCN, smiles: "", note: "吖啶-氰基芴TADF"}
+  - {name: CzDBA, smiles: "", note: "咔唑-二苯并吖啶TADF"}
+  - {name: 5CzBN, smiles: "", note: "五咔唑苯腈TADF"}
+  - {name: DABNA-1, smiles: "", note: "MR-TADF硼氮, 窄发射"}
+
+# ── 磷光材料 ──
+phosphor:
+  - {name: "Ir(ppy)3", smiles: "[Ir]123(c4ccccc4c4ccccn14)(c1ccccc1c1ccccn12)c1ccccc1c1ccccn13", note: "绿光磷光, λ≈510nm"}
+  - {name: FIrpic, smiles: "", note: "蓝光磷光, dfppy配体"}
+  - {name: "Ir(piq)2(acac)", smiles: "", note: "红光磷光"}
+  - {name: "Ir(MDQ)2(acac)", smiles: "", note: "红光磷光"}
+  - {name: "Pt(OEP)", smiles: "", note: "铂卟啉红光磷光"}
+  - {name: "Ir(dbi)3", smiles: "", note: "蓝光磷光"}
+  - {name: FCNIrpic, smiles: "", note: "深蓝磷光"}
+
+# ── 注入层材料 ──
+injection:
+  - {name: HATCN, smiles: "", note: "六氰基三苯撑HIL"}
+  - {name: MoO3, smiles: "", note: "氧化钼HIL"}
+  - {name: LiF, smiles: "", note: "氟化锂EIL"}
+  - {name: Liq, smiles: "", note: "8-羟基喹啉锂EIL"}
+  - {name: CsF, smiles: "", note: "氟化铯EIL"}
+
+# ── 荧光材料 ──
+fluorescence:
+  - {name: DSA-Ph, smiles: "", note: "蓝光荧光"}
+  - {name: C545T, smiles: "", note: "绿光荧光"}
+  - {name: DCJTB, smiles: "", note: "红光荧光"}
+  - {name: BCzVBi, smiles: "", note: "蓝光荧光"}
+  - {name: rubrene, smiles: "", note: "红宝石烯, 黄光"}

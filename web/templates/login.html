@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>登录 - OLED Patent Scientist</title>
+<style>
+@font-face{font-family:'AppLatin';src:local('Arial');
+  unicode-range:U+0000-00FF,U+0100-024F,U+1E00-1EFF,U+2000-206F,U+20A0-20CF}
+@font-face{font-family:'AppCJK';src:local('Microsoft YaHei'),local('微软雅黑');
+  unicode-range:U+2E80-2EFF,U+3000-303F,U+31C0-31EF,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'AppLatin','AppCJK',Arial,'Microsoft YaHei','微软雅黑',sans-serif;background:linear-gradient(135deg,#f0fdf4 0%,#e0f2fe 100%);
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;color:#1a1a1a}
+.card{width:min(520px,100%);background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:22px}
+.hd h1{font-size:24px;color:#1a5c3a;margin-bottom:4px}
+.hd p{font-size:14px;color:#6a9a7a;margin-bottom:16px}
+.tabs{display:flex;background:rgba(0,0,0,.03);border-radius:10px;padding:4px;margin-bottom:14px}
+.tab{flex:1;border:none;background:transparent;padding:10px 12px;border-radius:8px;font-size:14px;cursor:pointer;color:#6a9a7a}
+.tab.on{background:#10a37f;color:#fff}
+.row{margin-bottom:12px}
+label{display:block;font-size:12px;color:#6a9a7a;margin-bottom:5px}
+input{width:100%;border:1.5px solid rgba(0,0,0,.08);border-radius:8px;padding:10px 12px;font-size:15px;outline:none;font-family:inherit}
+input:focus{border-color:#10a37f}
+.btn{width:100%;border:none;background:#10a37f;color:#fff;border-radius:8px;padding:11px 14px;font-size:15px;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.msg{font-size:13px;min-height:20px;margin-top:10px}
+.msg.err{color:#b91c1c}.msg.ok{color:#0d8a6a}.msg.note{color:#6a9a7a}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="hd">
+    <h1>OLED Patent Scientist</h1>
+    <p>登录或注册后进入分析系统</p>
+  </div>
+  <div class="tabs">
+    <button class="tab on" id="tbL" onclick="sw('login')">登录</button>
+    <button class="tab" id="tbR" onclick="sw('register')">注册</button>
+  </div>
+
+  <form id="fL" onsubmit="doLogin(event)">
+    <div class="row"><label>用户名</label><input id="lu" autocomplete="username" required></div>
+    <div class="row"><label>密码</label><input id="lp" type="password" autocomplete="current-password" required></div>
+    <button class="btn" id="lb" type="submit">登录</button>
+    <div class="msg" id="lm"></div>
+  </form>
+
+  <form id="fR" style="display:none" onsubmit="doRegister(event)">
+    <div class="row"><label>用户名</label><input id="ru" placeholder="至少3位" autocomplete="username" required></div>
+    <div class="row"><label>密码</label><input id="rp" type="password" placeholder="至少6位" autocomplete="new-password" required></div>
+    <button class="btn" id="rb" type="submit">注册</button>
+    <div class="msg note" id="rm">非首个注册账号需要管理员审批。</div>
+  </form>
+</div>
+
+<script>
+async function api(url,opt={}){
+  const o={...opt};o.credentials='same-origin';return fetch(url,o);
+}
+function setMsg(id,text,cls='note'){const e=document.getElementById(id);e.className='msg '+cls;e.textContent=text;}
+function sw(t){
+  document.getElementById('tbL').className='tab'+(t==='login'?' on':'');
+  document.getElementById('tbR').className='tab'+(t==='register'?' on':'');
+  document.getElementById('fL').style.display=t==='login'?'block':'none';
+  document.getElementById('fR').style.display=t==='register'?'block':'none';
+}
+async function checkMe(){
+  try{
+    const r=await api('/api/auth/me');const j=await r.json();
+    if(j.logged_in)location.href='/';
+  }catch(_){}
+}
+async function doLogin(e){
+  e.preventDefault();
+  const b=document.getElementById('lb');b.disabled=true;b.textContent='登录中...';
+  setMsg('lm','');
+  const username=document.getElementById('lu').value.trim();
+  const password=document.getElementById('lp').value.trim();
+  const r=await api('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+  const j=await r.json();
+  if(j.error){setMsg('lm',j.error,r.status===403?'note':'err');b.disabled=false;b.textContent='登录';return;}
+  setMsg('lm','登录成功，正在跳转...','ok');
+  location.href='/';
+}
+async function doRegister(e){
+  e.preventDefault();
+  const b=document.getElementById('rb');b.disabled=true;b.textContent='注册中...';
+  setMsg('rm','');
+  const username=document.getElementById('ru').value.trim();
+  const password=document.getElementById('rp').value.trim();
+  const r=await api('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+  const j=await r.json();
+  if(j.error){setMsg('rm',j.error,'err');b.disabled=false;b.textContent='注册';return;}
+  if(j.approved){setMsg('rm','注册成功，已自动登录','ok');location.href='/';return;}
+  setMsg('rm',j.message||'注册成功，请等待管理员审批后登录','note');
+  sw('login');b.disabled=false;b.textContent='注册';
+}
+checkMe();
+</script>
+</body></html>
